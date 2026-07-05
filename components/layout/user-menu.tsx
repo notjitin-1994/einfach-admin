@@ -34,7 +34,7 @@ export function UserMenu({ user, profile }: { user: User; profile: any }) {
       <DropdownMenuTrigger
         render={
           <Avatar className="cursor-pointer h-8 w-8 hover:opacity-80 transition-opacity">
-            <AvatarImage src="" alt={name} />
+            <AvatarImage alt={name} />
             <AvatarFallback className="bg-sidebar-accent text-sidebar-primary">
               {initials}
             </AvatarFallback>
