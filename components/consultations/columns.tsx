@@ -15,10 +15,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu"
-import { updateConsultationStatus } from "@/lib/queries/consultations"
+import { StatusCell } from "./status-cell"
 import { toast } from "sonner"
-import { useRouter } from "next/navigation"
+import { updateConsultationStatus } from "@/lib/actions/consultations"
 
 type Consultation = Database["public"]["Tables"]["consultations"]["Row"]
 
@@ -66,6 +69,12 @@ export const columns: ColumnDef<Consultation>[] = [
         </div>
       )
     },
+    filterFn: (row, id, value) => {
+      const query = String(value).toLowerCase()
+      const name = String(row.original.name || "").toLowerCase()
+      const email = String(row.original.email || "").toLowerCase()
+      return name.includes(query) || email.includes(query)
+    },
   },
   {
     accessorKey: "phone",
@@ -95,39 +104,7 @@ export const columns: ColumnDef<Consultation>[] = [
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => {
-      const consultation = row.original
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<button className="focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-sm ring-offset-background" />}>
-            <StatusBadge status={consultation.status} />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Change status</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {["new", "contacted", "scheduled", "completed", "cancelled"].map((status) => (
-              <DropdownMenuItem
-                key={status}
-                onClick={async () => {
-                  try {
-                    await updateConsultationStatus(consultation.id, status)
-                    toast.success("Status updated")
-                    // Note: In a real app we'd use Server Actions or SWR/React Query to invalidate.
-                    // For now, we'll just trigger a hard refresh or expect the parent to handle it.
-                    window.location.reload()
-                  } catch (error) {
-                    toast.error("Failed to update status")
-                  }
-                }}
-              >
-                <span className="capitalize">{status}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
-    },
+    cell: ({ row }) => <StatusCell consultation={row.original} />,
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id))
     },
@@ -143,6 +120,23 @@ export const columns: ColumnDef<Consultation>[] = [
         </div>
       )
     },
+    filterFn: (row, id, value) => {
+      if (!value) return true
+      const rowDate = new Date(row.getValue(id))
+      const { from, to } = value
+      if (!from) return true
+      
+      const rowTime = rowDate.getTime()
+      if (!to) {
+        return rowTime >= from.getTime()
+      }
+      
+      // Add 1 day to 'to' date to make the range inclusive for the end date
+      const toNextDay = new Date(to)
+      toNextDay.setDate(toNextDay.getDate() + 1)
+      
+      return rowTime >= from.getTime() && rowTime < toNextDay.getTime()
+    },
   },
   {
     id: "actions",
@@ -157,11 +151,26 @@ export const columns: ColumnDef<Consultation>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(consultation.email)}
-            >
-              Copy email address
-            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>Change status</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {["new", "contacted", "scheduled", "completed", "cancelled"].map((status) => (
+                  <DropdownMenuItem
+                    key={status}
+                    onClick={async () => {
+                      try {
+                        await updateConsultationStatus(consultation.id, status)
+                        toast.success("Status updated")
+                      } catch (error) {
+                        toast.error("Failed to update status")
+                      }
+                    }}
+                  >
+                    <span className="capitalize">{status}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
             <DropdownMenuSeparator />
             <DropdownMenuItem>View details</DropdownMenuItem>
             <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>

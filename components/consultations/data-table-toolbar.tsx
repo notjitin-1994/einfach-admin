@@ -6,6 +6,8 @@ import { X, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DatePickerWithRange } from "@/components/ui/date-picker-with-range"
+import { DateRange } from "react-day-picker"
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>
@@ -86,6 +88,14 @@ export function DataTableToolbar<TData>({
           </DropdownMenu>
         )}
 
+        {table.getColumn("created_at") && (
+          <DatePickerWithRange
+            date={table.getColumn("created_at")?.getFilterValue() as DateRange | undefined}
+            setDate={(date) => table.getColumn("created_at")?.setFilterValue(date)}
+            className="hidden lg:flex"
+          />
+        )}
+
         {isFiltered && (
           <Button
             variant="ghost"
@@ -99,7 +109,26 @@ export function DataTableToolbar<TData>({
       </div>
       
       <div className="flex items-center space-x-2">
-        <Button variant="outline" size="sm" className="h-8 hidden lg:flex">
+        <Button variant="outline" size="sm" className="h-8 hidden lg:flex" onClick={() => {
+          const rows = table.getFilteredRowModel().rows;
+          const headers = ["Name", "Email", "Phone", "Source", "Project Type", "Status", "Date"];
+          const csvContent = [
+            headers.join(","),
+            ...rows.map(row => {
+              const r = row.original as any;
+              return `"${r.name}","${r.email}","${r.phone || ""}","${r.source || ""}","${r.project_type || ""}","${r.status}","${r.created_at}"`;
+            })
+          ].join("\n");
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.setAttribute("href", url);
+          link.setAttribute("download", "consultations.csv");
+          link.style.visibility = "hidden";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }}>
           <Download className="mr-2 h-4 w-4" />
           Export
         </Button>
