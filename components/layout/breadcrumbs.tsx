@@ -43,8 +43,12 @@ export function Breadcrumbs() {
           const isLast = index === paths.length - 1;
           
           // Try to find matching label in navigation
-          let label = path.charAt(0).toUpperCase() + path.slice(1);
+          let label = path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' ');
           for (const group of navigation) {
+            if (!isLast && group.label.toLowerCase() === path.toLowerCase()) {
+              label = group.label;
+              break;
+            }
             const item = group.items.find(i => i.href === href);
             if (item) {
               label = item.title;

@@ -18,8 +18,9 @@ import { navigation } from "@/lib/navigation";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { User } from "@supabase/supabase-js";
+import { Tables } from "@/lib/supabase/database.types";
 
-export function AppSidebar({ user, profile }: { user: User; profile: any }) {
+export function AppSidebar({ user, profile }: { user: User; profile: Tables<"profiles"> | null }) {
   const pathname = usePathname();
 
   return (
@@ -34,10 +35,7 @@ export function AppSidebar({ user, profile }: { user: User; profile: any }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
-                  const isActive =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : pathname === item.href || pathname.startsWith(item.href + "/");
+                  const isActive = pathname === item.href;
 
                   return (
                     <SidebarMenuItem key={item.title}>
