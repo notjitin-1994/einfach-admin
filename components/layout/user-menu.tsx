@@ -14,9 +14,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, Settings } from "lucide-react";
 import Link from "next/link";
-import { Tables } from "@/lib/supabase/database.types";
+import { Database } from "@/lib/supabase/database.types";
 
-export function UserMenu({ user, profile }: { user: User; profile: Tables<"profiles"> | null }) {
+export function UserMenu({ user, profile }: { user: User; profile: Database["public"]["Tables"]["profiles"]["Row"] | null }) {
   const router = useRouter();
   const supabase = createClient();
 

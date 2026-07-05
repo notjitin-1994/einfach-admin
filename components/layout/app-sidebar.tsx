@@ -18,9 +18,9 @@ import { navigation } from "@/lib/navigation";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { User } from "@supabase/supabase-js";
-import { Tables } from "@/lib/supabase/database.types";
+import { Database } from "@/lib/supabase/database.types";
 
-export function AppSidebar({ user, profile }: { user: User; profile: Tables<"profiles"> | null }) {
+export function AppSidebar({ user, profile }: { user: User; profile: Database["public"]["Tables"]["profiles"]["Row"] | null }) {
   const pathname = usePathname();
 
   return (
