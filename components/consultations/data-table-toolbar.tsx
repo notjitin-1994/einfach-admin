@@ -116,7 +116,8 @@ export function DataTableToolbar<TData>({
             headers.join(","),
             ...rows.map(row => {
               const r = row.original as any;
-              return `"${r.name}","${r.email}","${r.phone || ""}","${r.source || ""}","${r.project_type || ""}","${r.status}","${r.created_at}"`;
+              const escapeCSV = (val: any) => String(val || "").replace(/"/g, '""');
+              return `"${escapeCSV(r.name)}","${escapeCSV(r.email)}","${escapeCSV(r.phone)}","${escapeCSV(r.source)}","${escapeCSV(r.project_type)}","${escapeCSV(r.status)}","${escapeCSV(r.created_at)}"`;
             })
           ].join("\n");
           const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
