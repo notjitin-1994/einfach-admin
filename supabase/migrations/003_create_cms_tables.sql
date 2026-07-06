@@ -1,6 +1,8 @@
 -- 003_create_cms_tables.sql
 
 -- Projects table
+DROP TABLE IF EXISTS public.projects CASCADE;
+
 CREATE TABLE IF NOT EXISTS public.projects (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
@@ -44,6 +46,8 @@ CREATE TRIGGER projects_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
 
 -- Services table
+DROP TABLE IF EXISTS public.services CASCADE;
+
 CREATE TABLE IF NOT EXISTS public.services (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   title TEXT NOT NULL,
