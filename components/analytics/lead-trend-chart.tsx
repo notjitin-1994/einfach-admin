@@ -2,7 +2,7 @@
 
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { format, parseISO } from "date-fns"
+import { format, parse } from "date-fns"
 
 interface LeadTrendChartProps {
   data: { date: string; count: number }[]
@@ -32,7 +32,7 @@ export function LeadTrendChart({ data }: LeadTrendChartProps) {
                 tickFormatter={(val) => {
                   if (!val) return ''
                   try {
-                    return format(parseISO(val), 'MMM d')
+                    return format(parse(val, 'yyyy-MM-dd', new Date()), 'MMM d')
                   } catch (e) {
                     return val
                   }
@@ -54,7 +54,7 @@ export function LeadTrendChart({ data }: LeadTrendChartProps) {
                 labelFormatter={(val) => {
                   if (!val) return ''
                   try {
-                    return format(parseISO(val as string), 'MMM d, yyyy')
+                    return format(parse(val as string, 'yyyy-MM-dd', new Date()), 'MMM d, yyyy')
                   } catch (e) {
                     return val as string
                   }
@@ -66,6 +66,7 @@ export function LeadTrendChart({ data }: LeadTrendChartProps) {
                 stroke="hsl(var(--chart-1))" 
                 fillOpacity={1} 
                 fill="url(#colorCount)" 
+                isAnimationActive={false}
               />
             </AreaChart>
           </ResponsiveContainer>

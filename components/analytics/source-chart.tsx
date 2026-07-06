@@ -28,6 +28,7 @@ export function SourceChart({ data }: SourceChartProps) {
                 fill="#8884d8"
                 paddingAngle={5}
                 dataKey="value"
+                isAnimationActive={false}
               >
                 {data.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

@@ -18,7 +18,7 @@ export function StatusFunnel({ data }: StatusFunnelProps) {
           <ResponsiveContainer width="100%" height="100%">
             <FunnelChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
               <Tooltip />
-              <Funnel dataKey="count" data={data} isAnimationActive fill="hsl(var(--chart-2))">
+              <Funnel dataKey="count" data={data} isAnimationActive={false} fill="hsl(var(--chart-2))">
                 <LabelList position="right" fill="currentColor" stroke="none" dataKey="name" />
               </Funnel>
             </FunnelChart>

@@ -24,16 +24,21 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let ignore = false
+
     async function fetchData() {
       if (!dateRange?.from || !dateRange?.to) return
       setLoading(true)
       const supabase = createClient()
       const result = await getAnalyticsData(supabase, dateRange.from, dateRange.to)
-      setData(result)
-      setLoading(false)
+      if (!ignore) {
+        setData(result)
+        setLoading(false)
+      }
     }
 
     fetchData()
+    return () => { ignore = true }
   }, [dateRange])
 
   return (
@@ -45,8 +50,8 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {!loading && data ? (
-        <>
+      {data ? (
+        <div className={`space-y-8 ${loading ? "opacity-50 pointer-events-none transition-opacity" : ""}`}>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <KPICard
               title="Total Leads"
@@ -82,14 +87,14 @@ export default function AnalyticsPage() {
           <div className="grid gap-4 grid-cols-1">
             <StatusFunnel data={data.funnelData} />
           </div>
-        </>
-      ) : !loading && !data ? (
+        </div>
+      ) : loading ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground text-destructive">Error loading analytics data. Please try again later.</p>
+          <p className="text-muted-foreground">Loading analytics...</p>
         </div>
       ) : (
         <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground">Loading analytics...</p>
+          <p className="text-muted-foreground text-destructive">Error loading analytics data. Please try again later.</p>
         </div>
       )}
     </div>

@@ -3,7 +3,7 @@ import { Database } from "@/lib/supabase/database.types"
 
 // We can run these queries on the client or server. Let's provide a function that accepts a client.
 import { SupabaseClient } from "@supabase/supabase-js"
-import { startOfWeek, endOfDay } from "date-fns"
+import { startOfWeek, endOfDay, format } from "date-fns"
 
 type Consultation = Database["public"]["Tables"]["consultations"]["Row"]
 
@@ -18,6 +18,7 @@ export async function getAnalyticsData(supabase: SupabaseClient<Database>, start
     .gte("created_at", startDate.toISOString())
     .lte("created_at", endOfDay(endDate).toISOString())
     .order("created_at", { ascending: true })
+    .limit(10000)
 
   if (error) {
     console.error("Error fetching consultations for analytics", error)
@@ -57,7 +58,7 @@ function processAnalyticsData(consultations: Consultation[], startDate: Date, en
   consultations.forEach((c) => {
     // Trend
     const dateObj = new Date(c.created_at)
-    const weekStart = startOfWeek(dateObj).toISOString().split('T')[0]
+    const weekStart = format(startOfWeek(dateObj), 'yyyy-MM-dd')
     leadsByDate.set(weekStart, (leadsByDate.get(weekStart) || 0) + 1)
 
     // Source
