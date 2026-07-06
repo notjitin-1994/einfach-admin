@@ -5,7 +5,6 @@ import { StatusSelect } from "./status-select";
 import { NotesTimeline } from "./notes-timeline";
 import { FollowupList } from "./followup-list";
 import { Database } from "@/lib/supabase/database.types";
-import { StatusBadge } from "./status-badge";
 
 type Consultation = Database["public"]["Tables"]["consultations"]["Row"];
 
@@ -62,6 +61,10 @@ export function LeadDetail({
               <div>
                 <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Submitted On</p>
                 <p className="text-sm">{format(new Date(consultation.created_at), "PPP 'at' p")}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Updated On</p>
+                <p className="text-sm">{format(new Date(consultation.updated_at), "PPP 'at' p")}</p>
               </div>
             </div>
 
