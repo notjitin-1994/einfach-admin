@@ -33,7 +33,7 @@ export function TypeChart({ data }: TypeChartProps) {
                 width={100}
               />
               <Tooltip />
-              <Bar dataKey="count" fill="#2563eb" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="count" fill="hsl(var(--chart-1))" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

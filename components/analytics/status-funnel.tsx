@@ -1,6 +1,6 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Funnel, FunnelChart, LabelList, ResponsiveContainer, Tooltip } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface StatusFunnelProps {
@@ -16,16 +16,12 @@ export function StatusFunnel({ data }: StatusFunnelProps) {
       <CardContent>
         <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={data}
-              margin={{ top: 10, right: 0, left: 0, bottom: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+            <FunnelChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
               <Tooltip />
-              <Bar dataKey="count" fill="#14b8a6" radius={[4, 4, 0, 0]} />
-            </BarChart>
+              <Funnel dataKey="count" data={data} isAnimationActive fill="hsl(var(--chart-2))">
+                <LabelList position="right" fill="currentColor" stroke="none" dataKey="name" />
+              </Funnel>
+            </FunnelChart>
           </ResponsiveContainer>
         </div>
       </CardContent>

@@ -23,8 +23,8 @@ export function LeadTrendChart({ data }: LeadTrendChartProps) {
             >
               <defs>
                 <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0}/>
                 </linearGradient>
               </defs>
               <XAxis 
@@ -63,7 +63,7 @@ export function LeadTrendChart({ data }: LeadTrendChartProps) {
               <Area 
                 type="monotone" 
                 dataKey="count" 
-                stroke="#2563eb" 
+                stroke="hsl(var(--chart-1))" 
                 fillOpacity={1} 
                 fill="url(#colorCount)" 
               />

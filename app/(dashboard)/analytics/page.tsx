@@ -83,6 +83,10 @@ export default function AnalyticsPage() {
             <StatusFunnel data={data.funnelData} />
           </div>
         </>
+      ) : !loading && !data ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-muted-foreground text-destructive">Error loading analytics data. Please try again later.</p>
+        </div>
       ) : (
         <div className="flex items-center justify-center h-64">
           <p className="text-muted-foreground">Loading analytics...</p>

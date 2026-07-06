@@ -7,7 +7,7 @@ interface SourceChartProps {
   data: { name: string; value: number }[]
 }
 
-const COLORS = ['#2563eb', '#14b8a6', '#f59e0b', '#ef4444', '#8b5cf6']
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))']
 
 export function SourceChart({ data }: SourceChartProps) {
   return (

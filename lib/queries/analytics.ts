@@ -3,6 +3,7 @@ import { Database } from "@/lib/supabase/database.types"
 
 // We can run these queries on the client or server. Let's provide a function that accepts a client.
 import { SupabaseClient } from "@supabase/supabase-js"
+import { startOfWeek, endOfDay } from "date-fns"
 
 type Consultation = Database["public"]["Tables"]["consultations"]["Row"]
 
@@ -15,7 +16,7 @@ export async function getAnalyticsData(supabase: SupabaseClient<Database>, start
     .from("consultations")
     .select("*")
     .gte("created_at", startDate.toISOString())
-    .lte("created_at", endDate.toISOString())
+    .lte("created_at", endOfDay(endDate).toISOString())
     .order("created_at", { ascending: true })
 
   if (error) {
@@ -28,8 +29,6 @@ export async function getAnalyticsData(supabase: SupabaseClient<Database>, start
 
 function processAnalyticsData(consultations: Consultation[], startDate: Date, endDate: Date) {
   // 1. Lead Trend (group by week)
-  // Let's use date-fns to group by week or month, or just day.
-  // For simplicity, we will group by day and then format for chart.
   const leadsByDate = new Map<string, number>()
   
   // 2. Source Breakdown
@@ -57,8 +56,9 @@ function processAnalyticsData(consultations: Consultation[], startDate: Date, en
 
   consultations.forEach((c) => {
     // Trend
-    const dateStr = new Date(c.created_at).toISOString().split('T')[0]
-    leadsByDate.set(dateStr, (leadsByDate.get(dateStr) || 0) + 1)
+    const dateObj = new Date(c.created_at)
+    const weekStart = startOfWeek(dateObj).toISOString().split('T')[0]
+    leadsByDate.set(weekStart, (leadsByDate.get(weekStart) || 0) + 1)
 
     // Source
     if (c.source === 'modal') sourceModal++
@@ -83,7 +83,8 @@ function processAnalyticsData(consultations: Consultation[], startDate: Date, en
     else statusCounts.archived++
 
     // Response time (approx: updated_at - created_at for anything beyond 'new')
-    if (s !== 'new') {
+    // Only calculate for 'contacted' since updated_at gets overwritten for scheduled/completed.
+    if (s === 'contacted') {
       const created = new Date(c.created_at).getTime()
       const updated = new Date(c.updated_at).getTime()
       if (updated > created) {
@@ -112,11 +113,16 @@ function processAnalyticsData(consultations: Consultation[], startDate: Date, en
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count)
 
+  const totalNew = consultations.length
+  const totalContacted = statusCounts.contacted + statusCounts.scheduled + statusCounts.completed
+  const totalScheduled = statusCounts.scheduled + statusCounts.completed
+  const totalCompleted = statusCounts.completed
+
   const funnelData = [
-    { name: 'New', count: statusCounts.new },
-    { name: 'Contacted', count: statusCounts.contacted },
-    { name: 'Scheduled', count: statusCounts.scheduled },
-    { name: 'Completed', count: statusCounts.completed },
+    { name: 'New', count: totalNew },
+    { name: 'Contacted', count: totalContacted },
+    { name: 'Scheduled', count: totalScheduled },
+    { name: 'Completed', count: totalCompleted },
   ]
 
   const avgResponseTimeHours = respondedCount > 0 
