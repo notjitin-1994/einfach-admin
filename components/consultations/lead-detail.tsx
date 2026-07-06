@@ -2,8 +2,8 @@ import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatusSelect } from "./status-select";
-import { NotesTimeline } from "./notes-timeline";
-import { FollowupList } from "./followup-list";
+import { NotesTimeline, type Note } from "./notes-timeline";
+import { FollowupList, type Followup } from "./followup-list";
 import { Database } from "@/lib/supabase/database.types";
 
 type Consultation = Database["public"]["Tables"]["consultations"]["Row"];
@@ -14,8 +14,8 @@ export function LeadDetail({
   followups,
 }: {
   consultation: Consultation;
-  notes: any[];
-  followups: any[];
+  notes: Note[];
+  followups: Followup[];
 }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

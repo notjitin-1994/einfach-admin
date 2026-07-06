@@ -5,6 +5,9 @@ import { revalidatePath } from "next/cache";
 
 export async function updateStatus(id: string, status: string) {
   const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) throw new Error("Unauthorized");
+
   const { error } = await supabase
     .from("consultations")
     .update({ status, updated_at: new Date().toISOString() })
@@ -12,16 +15,13 @@ export async function updateStatus(id: string, status: string) {
 
   if (error) throw error;
   
-  const { data: userData } = await supabase.auth.getUser();
-  if (userData?.user) {
-    await supabase.from("activity_log").insert({
-      action: "Status Updated",
-      entity_type: "consultation",
-      entity_id: id,
-      user_id: userData.user.id,
-      metadata: { new_status: status }
-    });
-  }
+  await supabase.from("activity_log").insert({
+    action: "Status Updated",
+    entity_type: "consultation",
+    entity_id: id,
+    user_id: userData.user.id,
+    metadata: { new_status: status }
+  });
 
   revalidatePath("/consultations");
   revalidatePath(`/consultations/${id}`);
@@ -85,6 +85,8 @@ export async function addFollowup(consultationId: string, dueDate: string, descr
 
 export async function completeFollowup(followupId: string, consultationId: string) {
   const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) throw new Error("Unauthorized");
   
   const { error } = await supabase
     .from("consultation_followups")
@@ -98,6 +100,16 @@ export async function completeFollowup(followupId: string, consultationId: strin
 
 export async function deleteConsultation(id: string) {
   const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) throw new Error("Unauthorized");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userData.user.id)
+    .single();
+
+  if (profile?.role !== "owner") throw new Error("Unauthorized - Owner only");
   
   const { error } = await supabase
     .from("consultations")

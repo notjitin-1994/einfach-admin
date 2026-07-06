@@ -2,7 +2,7 @@ import { formatDistanceToNow } from "date-fns";
 import { AddNoteForm } from "./add-note-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-type Note = {
+export type Note = {
   id: string;
   note: string;
   created_at: string;

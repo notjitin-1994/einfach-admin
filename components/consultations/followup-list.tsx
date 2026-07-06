@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Circle, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Followup = {
+export type Followup = {
   id: string;
   scheduled_for: string;
   notes: string | null;
