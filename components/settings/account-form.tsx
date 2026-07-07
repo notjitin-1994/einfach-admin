@@ -83,6 +83,13 @@ export function AccountForm({ user, profile }: AccountFormProps) {
     try {
       setIsUpdatingPassword(true);
       const supabase = createClient();
+      
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: data.currentPassword,
+      });
+      if (signInError) throw signInError;
+
       const { error } = await supabase.auth.updateUser({
         password: data.newPassword,
       });

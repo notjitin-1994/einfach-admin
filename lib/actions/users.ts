@@ -17,6 +17,7 @@ async function requireOwner() {
   if (!profile || profile.role !== "owner") {
     throw new Error("Unauthorized");
   }
+  return user;
 }
 
 export async function inviteUser(email: string, role: string) {
@@ -32,7 +33,11 @@ export async function inviteUser(email: string, role: string) {
 }
 
 export async function updateUserRole(userId: string, role: string) {
-  await requireOwner();
+  const currentUser = await requireOwner();
+  if (userId === currentUser.id) {
+    throw new Error("Cannot modify your own role");
+  }
+  
   const supabase = await createAdminClient();
   const { data, error } = await supabase
     .from("profiles")
@@ -45,8 +50,21 @@ export async function updateUserRole(userId: string, role: string) {
 }
 
 export async function removeUser(userId: string) {
-  await requireOwner();
+  const currentUser = await requireOwner();
+  if (userId === currentUser.id) {
+    throw new Error("Cannot remove your own account");
+  }
+  
   const supabase = await createAdminClient();
+  
+  // Explicitly delete profile first to avoid orphaned records
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .delete()
+    .eq("id", userId);
+    
+  if (profileError) throw profileError;
+
   const { error } = await supabase.auth.admin.deleteUser(userId);
 
   if (error) throw error;

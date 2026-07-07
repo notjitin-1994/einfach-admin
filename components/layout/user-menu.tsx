@@ -34,12 +34,14 @@ export function UserMenu({ user, profile }: { user: User; profile: Database["pub
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Avatar className="cursor-pointer h-8 w-8 hover:opacity-80 transition-opacity">
-            <AvatarImage alt={name} />
-            <AvatarFallback className="bg-sidebar-accent text-sidebar-primary">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          <button className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Avatar className="cursor-pointer h-8 w-8 hover:opacity-80 transition-opacity">
+              <AvatarImage alt={name} />
+              <AvatarFallback className="bg-sidebar-accent text-sidebar-primary">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+          </button>
         }
       />
       <DropdownMenuContent align="end" className="w-56">

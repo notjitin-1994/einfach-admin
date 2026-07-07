@@ -11,11 +11,16 @@ export async function getProfiles() {
 
   if (error) throw error;
 
-  const { data: authUsers, error: authError } = await adminAuth.auth.admin.listUsers();
+  const { data: authUsers, error: authError } = await adminAuth.auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
   if (authError) throw authError;
 
+  const authUserMap = new Map(authUsers.users.map((u) => [u.id, u]));
+
   return profiles.map((profile) => {
-    const authUser = authUsers.users.find((u) => u.id === profile.id);
+    const authUser = authUserMap.get(profile.id);
     return {
       ...profile,
       last_sign_in_at: authUser?.last_sign_in_at || profile.created_at,
