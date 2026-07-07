@@ -431,17 +431,17 @@ export function ProjectForm({ initialData }: ProjectFormProps) {
                       </FormItem>
                     )}
                   />
-                  <div className="flex gap-4">
+                  <div className="flex gap-3">
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full"
+                      className="flex-1"
                       onClick={() => router.push("/projects")}
                       disabled={isSubmitting}
                     >
                       Cancel
                     </Button>
-                    <Button type="submit" className="w-full" disabled={isSubmitting}>
+                    <Button type="submit" className="flex-1" disabled={isSubmitting}>
                       {isSubmitting ? (
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                       ) : null}
