@@ -66,9 +66,14 @@ export function ProjectForm({ initialData }: ProjectFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Separate state for gallery since it handles complex JSON arrays
-  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>(
-    ((initialData?.gallery_images as unknown) as GalleryImage[]) || []
-  );
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>(() => {
+    const images = (initialData?.gallery_images as any[]) || [];
+    return images.map((img: any, i: number) => ({
+      url: img.url || img.src || "",
+      alt: img.alt || "",
+      order: img.order ?? i,
+    }));
+  });
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
