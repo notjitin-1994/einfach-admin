@@ -36,7 +36,7 @@ import { toast } from "sonner";
 import { updateUserRole, removeUser } from "@/lib/actions/users";
 import type { Database } from "@/lib/supabase/database.types";
 
-type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type Profile = Database["public"]["Tables"]["profiles"]["Row"] & { last_sign_in_at?: string };
 
 interface UserTableProps {
   users: Profile[];
@@ -81,7 +81,7 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
             <TableRow>
               <TableHead>User</TableHead>
               <TableHead>Role</TableHead>
-              <TableHead>Joined</TableHead>
+              <TableHead>Last Sign In</TableHead>
               <TableHead className="w-[100px]">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -119,7 +119,7 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {format(new Date(user.created_at), "MMM d, yyyy")}
+                    {user.last_sign_in_at ? format(new Date(user.last_sign_in_at), "MMM d, yyyy HH:mm") : "Never"}
                   </TableCell>
                   <TableCell>
                     {!isCurrentUser && (

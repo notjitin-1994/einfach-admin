@@ -22,7 +22,7 @@ export default async function UsersPage() {
     .single();
 
   const userRole = profile?.role || "viewer";
-  const users = await getProfiles();
+  const users = userRole === "owner" ? await getProfiles() : [];
 
   return (
     <RoleGuard userRole={userRole} allowedRoles={["owner"]}>

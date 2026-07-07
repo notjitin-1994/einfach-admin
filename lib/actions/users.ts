@@ -3,7 +3,24 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
+async function requireOwner() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("Not authenticated");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || profile.role !== "owner") {
+    throw new Error("Unauthorized");
+  }
+}
+
 export async function inviteUser(email: string, role: string) {
+  await requireOwner();
   const supabase = await createAdminClient();
   const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
     data: { role },
@@ -15,6 +32,7 @@ export async function inviteUser(email: string, role: string) {
 }
 
 export async function updateUserRole(userId: string, role: string) {
+  await requireOwner();
   const supabase = await createAdminClient();
   const { data, error } = await supabase
     .from("profiles")
@@ -27,6 +45,7 @@ export async function updateUserRole(userId: string, role: string) {
 }
 
 export async function removeUser(userId: string) {
+  await requireOwner();
   const supabase = await createAdminClient();
   const { error } = await supabase.auth.admin.deleteUser(userId);
 
