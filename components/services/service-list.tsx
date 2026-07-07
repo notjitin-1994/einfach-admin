@@ -1,8 +1,47 @@
 "use client";
 
-import { useState } from "react";
-import * as LucideIcons from "lucide-react";
-import { GripVertical, Pencil, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import {
+  Layers,
+  Smartphone,
+  Monitor,
+  PenTool,
+  Code,
+  Camera,
+  Video,
+  Globe,
+  Search,
+  Settings,
+  Mail,
+  MessageSquare,
+  BarChart,
+  Briefcase,
+  LayoutTemplate,
+  Megaphone,
+  GripVertical,
+  Pencil,
+  Trash2,
+  LucideIcon
+} from "lucide-react";
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  Layers,
+  Smartphone,
+  Monitor,
+  PenTool,
+  Code,
+  Camera,
+  Video,
+  Globe,
+  Search,
+  Settings,
+  Mail,
+  MessageSquare,
+  BarChart,
+  Briefcase,
+  LayoutTemplate,
+  Megaphone,
+};
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -39,9 +78,11 @@ export function ServiceList({ initialServices }: ServiceListProps) {
 
   // Sync state if props change (e.g. server revalidation)
   // Just trusting parent to pass new data on revalidation
-  if (initialServices !== services && !draggedId) {
-    setServices(initialServices);
-  }
+  useEffect(() => {
+    if (!draggedId) {
+      setServices(initialServices);
+    }
+  }, [initialServices, draggedId]);
 
   const handleDragStart = (e: React.DragEvent, id: string) => {
     setDraggedId(id);
@@ -105,10 +146,9 @@ export function ServiceList({ initialServices }: ServiceListProps) {
   };
 
   const getIcon = (iconName: string | null) => {
-    if (!iconName) return <LucideIcons.Layers className="h-5 w-5 text-muted-foreground" />;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const Icon = (LucideIcons as any)[iconName];
-    return Icon ? <Icon className="h-5 w-5 text-muted-foreground" /> : <LucideIcons.Layers className="h-5 w-5 text-muted-foreground" />;
+    if (!iconName) return <Layers className="h-5 w-5 text-muted-foreground" />;
+    const Icon = ICON_MAP[iconName];
+    return Icon ? <Icon className="h-5 w-5 text-muted-foreground" /> : <Layers className="h-5 w-5 text-muted-foreground" />;
   };
 
   return (
@@ -133,7 +173,7 @@ export function ServiceList({ initialServices }: ServiceListProps) {
       <div className="space-y-2">
         {services.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-sm">
-            <LucideIcons.Layers className="h-12 w-12 text-muted-foreground/50 mb-4" />
+            <Layers className="h-12 w-12 text-muted-foreground/50 mb-4" />
             <p className="font-display text-lg">No services yet</p>
             <p className="text-sm text-muted-foreground mt-1 text-center max-w-sm">
               Add services to display them on your marketing site's services page.
@@ -149,7 +189,11 @@ export function ServiceList({ initialServices }: ServiceListProps) {
               onDragEnd={(e) => handleDragEnd(e, service.id)}
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, service.id)}
-              className="flex items-center gap-4 p-4 border border-border bg-card rounded-sm hover:border-primary/30 transition-colors group"
+              onClick={() => {
+                setEditingService(service);
+                setIsFormOpen(true);
+              }}
+              className="flex items-center gap-4 p-4 border border-border bg-card rounded-sm hover:border-primary/30 transition-colors group cursor-pointer"
             >
               <div className="cursor-grab text-muted-foreground hover:text-foreground">
                 <GripVertical className="h-5 w-5" />
@@ -178,7 +222,8 @@ export function ServiceList({ initialServices }: ServiceListProps) {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 border-none hover:bg-secondary"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setEditingService(service);
                     setIsFormOpen(true);
                   }}
@@ -189,7 +234,10 @@ export function ServiceList({ initialServices }: ServiceListProps) {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 border-none text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => setDeletingId(service.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeletingId(service.id);
+                  }}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

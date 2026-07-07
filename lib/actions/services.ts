@@ -90,7 +90,7 @@ export async function reorderServices(servicesIds: string[]) {
   const supabase = await createClient();
 
   // Perform updates in a Promise.all to avoid partial upsert issues
-  await Promise.all(
+  const results = await Promise.all(
     servicesIds.map((id, index) =>
       supabase
         .from("services")
@@ -98,6 +98,11 @@ export async function reorderServices(servicesIds: string[]) {
         .eq("id", id)
     )
   );
+
+  const error = results.find((result) => result.error)?.error;
+  if (error) {
+    throw new Error(`Failed to reorder services: ${error.message}`);
+  }
 
   revalidatePath("/services");
 }
