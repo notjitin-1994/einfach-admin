@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import {
   Layers,
   Smartphone,
@@ -76,13 +76,15 @@ export function ServiceList({ initialServices }: ServiceListProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [isPending, startTransition] = useTransition();
+
   // Sync state if props change (e.g. server revalidation)
   // Just trusting parent to pass new data on revalidation
   useEffect(() => {
-    if (!draggedId) {
+    if (!draggedId && !isPending) {
       setServices(initialServices);
     }
-  }, [initialServices, draggedId]);
+  }, [initialServices, draggedId, isPending]);
 
   const handleDragStart = (e: React.DragEvent, id: string) => {
     setDraggedId(id);
@@ -120,14 +122,16 @@ export function ServiceList({ initialServices }: ServiceListProps) {
 
     setServices(items);
 
-    try {
-      await reorderServices(items.map((s) => s.id));
-      toast.success("Services reordered");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to reorder services");
-      setServices(initialServices); // Revert on failure
-    }
+    startTransition(async () => {
+      try {
+        await reorderServices(items.map((s) => s.id));
+        toast.success("Services reordered");
+      } catch (error) {
+        console.error(error);
+        toast.error("Failed to reorder services");
+        setServices(initialServices); // Revert on failure
+      }
+    });
   };
 
   const handleDelete = async () => {
@@ -195,7 +199,10 @@ export function ServiceList({ initialServices }: ServiceListProps) {
               }}
               className="flex items-center gap-4 p-4 border border-border bg-card rounded-sm hover:border-primary/30 transition-colors group cursor-pointer"
             >
-              <div className="cursor-grab text-muted-foreground hover:text-foreground">
+              <div 
+                className="cursor-grab text-muted-foreground hover:text-foreground"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <GripVertical className="h-5 w-5" />
               </div>
               
