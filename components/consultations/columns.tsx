@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { StatusCell } from "./status-cell"
 import { toast } from "sonner"
-import { updateConsultationStatus } from "@/lib/actions/consultations"
+import { updateConsultationStatus, deleteConsultation } from "@/lib/actions/consultations"
+import Link from "next/link"
 
 type Consultation = Database["public"]["Tables"]["consultations"]["Row"]
 
@@ -173,8 +174,24 @@ export const columns: ColumnDef<Consultation>[] = [
               </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>View details</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+            <Link href={`/consultations/${consultation.id}`}>
+              <DropdownMenuItem>View details</DropdownMenuItem>
+            </Link>
+            <DropdownMenuItem 
+              className="text-destructive"
+              onClick={async () => {
+                if (confirm("Are you sure you want to delete this consultation?")) {
+                  try {
+                    await deleteConsultation(consultation.id)
+                    toast.success("Consultation deleted")
+                  } catch (error) {
+                    toast.error("Failed to delete consultation")
+                  }
+                }
+              }}
+            >
+              Delete
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )

@@ -6,14 +6,14 @@ export async function getFollowupsForConsultation(consultationId: string) {
     .from("consultation_followups")
     .select(`
       *,
-      profiles:assigned_to (
+      profiles:author_id (
         first_name,
         last_name,
         email
       )
     `)
     .eq("consultation_id", consultationId)
-    .order("scheduled_for", { ascending: true });
+    .order("due_date", { ascending: true });
 
   if (error) throw error;
   return data;

@@ -22,6 +22,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -116,12 +117,12 @@ export function AccountForm({ user, profile }: AccountFormProps) {
           <div className="grid gap-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <FormLabel>Email Address</FormLabel>
+                <Label>Email Address</Label>
                 <Input value={user.email} disabled className="rounded-sm" />
                 <p className="text-xs text-muted-foreground">Your email cannot be changed here.</p>
               </div>
               <div className="space-y-2">
-                <FormLabel>Role</FormLabel>
+                <Label>Role</Label>
                 <div>
                   <Badge variant="secondary" className="capitalize">{profile?.role || "user"}</Badge>
                 </div>
@@ -177,7 +178,7 @@ export function AccountForm({ user, profile }: AccountFormProps) {
         </CardHeader>
         <CardContent>
           <div className="space-y-2 max-w-sm">
-            <FormLabel>Theme Preference</FormLabel>
+            <Label>Theme Preference</Label>
             <Select value={theme} onValueChange={(val) => val && setTheme(val)}>
               <SelectTrigger className="rounded-sm">
                 <SelectValue placeholder="Select a theme" />

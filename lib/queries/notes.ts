@@ -6,7 +6,7 @@ export async function getNotesForConsultation(consultationId: string) {
     .from("consultation_notes")
     .select(`
       *,
-      profiles:user_id (
+      profiles:author_id (
         first_name,
         last_name,
         email

@@ -34,11 +34,25 @@ export async function inviteUser(email: string, role: string) {
 
 export async function updateUserRole(userId: string, role: string) {
   const currentUser = await requireOwner();
-  if (userId === currentUser.id) {
-    throw new Error("Cannot modify your own role");
-  }
   
   const supabase = await createAdminClient();
+
+  if (userId === currentUser.id) {
+    if (role === "owner") {
+      throw new Error("You are already an owner.");
+    }
+    
+    const { count, error: countError } = await supabase
+      .from("profiles")
+      .select("*", { count: 'exact', head: true })
+      .eq("role", "owner");
+      
+    if (countError) throw countError;
+    if (count && count <= 1) {
+      throw new Error("Cannot change your role because you are the only owner. Elevate another user to owner first.");
+    }
+  }
+  
   const { data, error } = await supabase
     .from("profiles")
     .update({ role })

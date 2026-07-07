@@ -82,26 +82,23 @@ export type Database = {
         Row: {
           id: string;
           consultation_id: string;
-          user_id: string;
-          note: string;
+          author_id: string;
+          content: string;
           created_at: string;
-          updated_at: string;
         };
         Insert: {
           id?: string;
           consultation_id: string;
-          user_id: string;
-          note: string;
+          author_id: string;
+          content: string;
           created_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
           consultation_id?: string;
-          user_id?: string;
-          note?: string;
+          author_id?: string;
+          content?: string;
           created_at?: string;
-          updated_at?: string;
         };
         Relationships: [
           {
@@ -112,8 +109,8 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "consultation_notes_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "consultation_notes_author_id_fkey"
+            columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -124,32 +121,32 @@ export type Database = {
         Row: {
           id: string;
           consultation_id: string;
-          scheduled_for: string;
-          assigned_to: string | null;
-          status: string;
-          notes: string | null;
+          author_id: string;
+          due_date: string;
+          description: string | null;
+          completed: boolean;
+          completed_at: string | null;
           created_at: string;
-          updated_at: string;
         };
         Insert: {
           id?: string;
           consultation_id: string;
-          scheduled_for: string;
-          assigned_to?: string | null;
-          status?: string;
-          notes?: string | null;
+          author_id: string;
+          due_date: string;
+          description?: string | null;
+          completed?: boolean;
+          completed_at?: string | null;
           created_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
           consultation_id?: string;
-          scheduled_for?: string;
-          assigned_to?: string | null;
-          status?: string;
-          notes?: string | null;
+          author_id?: string;
+          due_date?: string;
+          description?: string | null;
+          completed?: boolean;
+          completed_at?: string | null;
           created_at?: string;
-          updated_at?: string;
         };
         Relationships: [
           {
@@ -157,6 +154,13 @@ export type Database = {
             columns: ["consultation_id"]
             isOneToOne: false
             referencedRelation: "consultations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_followups_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           }
         ];
@@ -168,7 +172,7 @@ export type Database = {
           entity_type: string;
           entity_id: string;
           user_id: string | null;
-          metadata: Json | null;
+          details: Json | null;
           created_at: string;
         };
         Insert: {
@@ -177,7 +181,7 @@ export type Database = {
           entity_type: string;
           entity_id: string;
           user_id?: string | null;
-          metadata?: Json | null;
+          details?: Json | null;
           created_at?: string;
         };
         Update: {
@@ -186,7 +190,7 @@ export type Database = {
           entity_type?: string;
           entity_id?: string;
           user_id?: string | null;
-          metadata?: Json | null;
+          details?: Json | null;
           created_at?: string;
         };
         Relationships: [];

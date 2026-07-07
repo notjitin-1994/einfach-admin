@@ -41,8 +41,8 @@ export async function getDashboardStats() {
   const { count: pendingFollowups, error: pendingFollowupsError } = await supabase
     .from("consultation_followups")
     .select("*", { count: "exact", head: true })
-    .eq("status", "pending")
-    .lte("scheduled_for", new Date().toISOString());
+    .eq("completed", false)
+    .lte("due_date", new Date().toISOString());
     
   if (pendingFollowupsError) throw pendingFollowupsError;
 

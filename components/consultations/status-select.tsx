@@ -1,7 +1,8 @@
 "use client";
 
-import { useTransition } from "react";
+import { useOptimistic, startTransition } from "react";
 import { updateConsultationStatus } from "@/lib/actions/consultations";
+import { toast } from "sonner";
 import {
   Select,
   SelectContent,
@@ -11,18 +12,26 @@ import {
 } from "@/components/ui/select";
 
 export function StatusSelect({ id, currentStatus }: { id: string; currentStatus: string }) {
-  const [isPending, startTransition] = useTransition();
+  const [optimisticStatus, addOptimisticStatus] = useOptimistic(
+    currentStatus,
+    (state: string, newStatus: string) => newStatus
+  );
 
   return (
     <Select
-      defaultValue={currentStatus}
+      value={optimisticStatus}
       onValueChange={(value) => {
         if (!value) return;
-        startTransition(() => {
-          updateConsultationStatus(id, value);
+        startTransition(async () => {
+          addOptimisticStatus(value);
+          try {
+            await updateConsultationStatus(id, value);
+            toast.success("Status updated");
+          } catch (error) {
+            toast.error("Failed to update status");
+          }
         });
       }}
-      disabled={isPending}
     >
       <SelectTrigger className="w-[180px]">
         <SelectValue placeholder="Status" />

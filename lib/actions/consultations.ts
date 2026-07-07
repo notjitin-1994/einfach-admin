@@ -4,27 +4,33 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 export async function updateStatus(id: string, status: string) {
-  const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData?.user) throw new Error("Unauthorized");
+  try {
+    const supabase = await createClient();
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData?.user) throw new Error("Unauthorized");
 
-  const { error } = await supabase
-    .from("consultations")
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", id);
+    const { error } = await supabase
+      .from("consultations")
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq("id", id);
 
-  if (error) throw error;
-  
-  await supabase.from("activity_log").insert({
-    action: "Status Updated",
-    entity_type: "consultation",
-    entity_id: id,
-    user_id: userData.user.id,
-    metadata: { new_status: status }
-  });
+    if (error) throw error;
+    
+    const { error: actError } = await supabase.from("activity_log").insert({
+      action: "Status Updated",
+      entity_type: "consultation",
+      entity_id: id,
+      user_id: userData.user.id,
+      details: { new_status: status }
+    });
+    if (actError) throw actError;
 
-  revalidatePath("/consultations");
-  revalidatePath(`/consultations/${id}`);
+    revalidatePath("/consultations");
+    revalidatePath(`/consultations/${id}`);
+  } catch (error) {
+    console.error("SERVER ACTION ERROR inside updateStatus:", error);
+    throw error;
+  }
 }
 
 export const updateConsultationStatus = updateStatus;
@@ -38,8 +44,8 @@ export async function addNote(consultationId: string, content: string) {
     .from("consultation_notes")
     .insert({
       consultation_id: consultationId,
-      user_id: userData.user.id,
-      note: content,
+      author_id: userData.user.id,
+      content: content,
     });
     
   if (error) throw error;
@@ -49,7 +55,7 @@ export async function addNote(consultationId: string, content: string) {
     entity_type: "consultation",
     entity_id: consultationId,
     user_id: userData.user.id,
-    metadata: { note_excerpt: content.substring(0, 50) }
+    details: { note_excerpt: content.substring(0, 50) }
   });
 
   revalidatePath(`/consultations/${consultationId}`);
@@ -64,10 +70,10 @@ export async function addFollowup(consultationId: string, dueDate: string, descr
     .from("consultation_followups")
     .insert({
       consultation_id: consultationId,
-      scheduled_for: dueDate,
-      notes: description,
-      status: "pending",
-      assigned_to: userData.user.id
+      due_date: dueDate,
+      description: description,
+      completed: false,
+      author_id: userData.user.id
     });
     
   if (error) throw error;
@@ -77,7 +83,7 @@ export async function addFollowup(consultationId: string, dueDate: string, descr
     entity_type: "consultation",
     entity_id: consultationId,
     user_id: userData.user.id,
-    metadata: { due_date: dueDate }
+    details: { due_date: dueDate }
   });
 
   revalidatePath(`/consultations/${consultationId}`);
@@ -90,7 +96,7 @@ export async function completeFollowup(followupId: string, consultationId: strin
   
   const { error } = await supabase
     .from("consultation_followups")
-    .update({ status: "completed", updated_at: new Date().toISOString() })
+    .update({ completed: true, completed_at: new Date().toISOString() })
     .eq("id", followupId);
     
   if (error) throw error;

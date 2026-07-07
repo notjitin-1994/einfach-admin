@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export type Note = {
   id: string;
-  note: string;
+  content: string;
   created_at: string;
   profiles: {
     first_name: string | null;
@@ -37,7 +37,7 @@ export function NotesTimeline({ consultationId, notes }: { consultationId: strin
                     {formatDistanceToNow(new Date(note.created_at), { addSuffix: true })}
                   </span>
                 </div>
-                <p className="text-sm whitespace-pre-wrap text-muted-foreground">{note.note}</p>
+                <p className="text-sm whitespace-pre-wrap text-muted-foreground">{note.content}</p>
               </div>
             );
           })}

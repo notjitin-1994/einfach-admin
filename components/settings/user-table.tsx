@@ -45,9 +45,18 @@ interface UserTableProps {
 
 export function UserTable({ users, currentUserId }: UserTableProps) {
   const [userToRemove, setUserToRemove] = useState<string | null>(null);
+  const [pendingSelfRole, setPendingSelfRole] = useState<{userId: string, role: string} | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleRoleChange = async (userId: string, newRole: string) => {
+    if (userId === currentUserId && newRole !== "owner") {
+      setPendingSelfRole({ userId, role: newRole });
+      return;
+    }
+    await executeRoleChange(userId, newRole);
+  };
+
+  const executeRoleChange = async (userId: string, newRole: string) => {
     try {
       setIsUpdating(true);
       await updateUserRole(userId, newRole);
@@ -56,6 +65,7 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
       toast.error(error.message || "Failed to update role");
     } finally {
       setIsUpdating(false);
+      setPendingSelfRole(null);
     }
   };
 
@@ -99,13 +109,10 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    {isCurrentUser ? (
-                      <Badge variant="outline" className="capitalize">{user.role}</Badge>
-                    ) : (
                       <Select
-                        defaultValue={user.role}
+                        value={user.role}
                         onValueChange={(val) => val && handleRoleChange(user.id, val)}
-                        disabled={isUpdating}
+                        disabled={isUpdating || (isCurrentUser && user.role !== "owner")}
                       >
                         <SelectTrigger className="w-[120px] rounded-sm h-8">
                           <SelectValue />
@@ -116,7 +123,6 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
                           <SelectItem value="owner">Owner</SelectItem>
                         </SelectContent>
                       </Select>
-                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
                     {user.last_sign_in_at ? format(new Date(user.last_sign_in_at), "MMM d, yyyy HH:mm") : "Never"}
@@ -175,6 +181,32 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
               disabled={isUpdating}
             >
               {isUpdating ? "Removing..." : "Remove User"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!pendingSelfRole} onOpenChange={(open) => !open && setPendingSelfRole(null)}>
+        <AlertDialogContent className="rounded-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Change your role?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You are about to change your own role to <strong>{pendingSelfRole?.role}</strong>. Once you do this, you will lose owner privileges and another owner will have to promote you back if you need owner access again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-sm" disabled={isUpdating}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-sm"
+              onClick={(e) => {
+                e.preventDefault();
+                if (pendingSelfRole) {
+                  executeRoleChange(pendingSelfRole.userId, pendingSelfRole.role);
+                }
+              }}
+              disabled={isUpdating}
+            >
+              {isUpdating ? "Updating..." : "Yes, change my role"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

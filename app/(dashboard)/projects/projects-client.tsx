@@ -59,7 +59,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
-        <Button render={<Link href="/projects/new" />}>
+        <Button render={<Link href="/projects/new" />} nativeButton={false}>
           <Plus className="w-4 h-4 mr-2" />
           New Project
         </Button>

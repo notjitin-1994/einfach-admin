@@ -136,7 +136,7 @@ export function GalleryManager({
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {value.map((img, index) => (
           <div
-            key={img.url}
+            key={`${img.url}-${index}`}
             draggable
             onDragStart={(e) => onDragStart(e, index)}
             onDragOver={(e) => onDragOver(e, index)}

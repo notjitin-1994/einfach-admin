@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 
 export type Followup = {
   id: string;
-  scheduled_for: string;
-  notes: string | null;
-  status: string;
+  due_date: string;
+  description: string | null;
+  completed: boolean;
 };
 
 export function FollowupList({ consultationId, followups }: { consultationId: string; followups: Followup[] }) {
@@ -38,8 +38,8 @@ export function FollowupList({ consultationId, followups }: { consultationId: st
 
         <div className="space-y-3">
           {followups.map((followup) => {
-            const isCompleted = followup.status === "completed";
-            const dueDate = new Date(followup.scheduled_for);
+            const isCompleted = followup.completed;
+            const dueDate = new Date(followup.due_date);
             const isOverdue = !isCompleted && isBefore(startOfDay(dueDate), today);
 
             return (
@@ -81,7 +81,7 @@ export function FollowupList({ consultationId, followups }: { consultationId: st
                         )}
                       </div>
                       <p className={cn("text-sm", isCompleted ? "line-through text-muted-foreground" : "")}>
-                        {followup.notes}
+                        {followup.description}
                       </p>
                     </div>
                   </div>
